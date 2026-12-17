@@ -18,9 +18,10 @@ list_disks() {
 	for d in /sys/block/*; do
 		name="${d##*/}"
 		case "$name" in
-			loop*|ram*|sr*|zram*) continue ;;
+			loop*|ram*|sr*|zram*|fd*) continue ;;
 		esac
 		size_gb=$(( $(cat "$d/size") * 512 / 1000000000 ))
+		[ "$(cat "$d/size")" -gt 0 ] || continue   # empty card readers etc.
 		model="$(cat "$d/device/model" 2>/dev/null | tr -s ' ')"
 		echo "/dev/$name  ${size_gb} GB  ${model:-disk}"
 	done
