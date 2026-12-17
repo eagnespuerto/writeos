@@ -1,10 +1,12 @@
-#!/bin/sh -e
+#!/bin/sh
 # Builds the WriteOS ISO. Run this inside an Alpine Linux container or VM
 # as root, from the repo root:
 #
 #   docker run --rm -v "$PWD":/src -w /src alpine:3.23 sh build/build.sh
 #
 # The finished ISO lands in ./out/.
+
+set -e  # shebang flags are ignored when run as "sh build/build.sh"
 
 ALPINE_BRANCH="${ALPINE_BRANCH:-v3.23}"
 ARCH="${ARCH:-x86_64}"
@@ -19,15 +21,17 @@ apk add --no-cache alpine-sdk alpine-conf syslinux xorriso squashfs-tools \
 echo ">> Preparing an unprivileged build user"
 id build >/dev/null 2>&1 || adduser -D build
 addgroup build abuild
-su build -c "abuild-keygen -i -a -n"
+su build -c "abuild-keygen -a -n"
+cp /home/build/.abuild/*.rsa.pub /etc/apk/keys/
 
 WORK=/home/build/work
 rm -rf "$WORK"
 mkdir -p "$WORK" "$OUT"
 
 echo ">> Fetching Alpine's image scripts ($ALPINE_BRANCH)"
+# GitHub mirror: gitlab.alpinelinux.org blocks CI clones (HTTP 418).
 git clone --depth 1 --branch "${ALPINE_BRANCH#v}-stable" \
-	https://gitlab.alpinelinux.org/alpine/aports.git "$WORK/aports"
+	https://github.com/alpinelinux/aports.git "$WORK/aports"
 cp "$SRC/build/mkimg.writeos.sh" "$SRC/build/genapkovl-writeos.sh" \
 	"$WORK/aports/scripts/"
 chmod +x "$WORK/aports/scripts/genapkovl-writeos.sh"
