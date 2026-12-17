@@ -1,0 +1,47 @@
+# WriteOS menu bar: a thin white strip across the top, black text.
+
+# Backgrounds: 1 = bar (white, black line underneath), 2 = active task
+rounded = 0
+border_width = 1
+border_sides = B
+background_color = #ffffff 100
+border_color = #000000 100
+
+rounded = 0
+border_width = 0
+background_color = #000000 100
+border_color = #000000 100
+
+panel_items = LTC
+panel_size = 100% 22
+panel_margin = 0 0
+panel_padding = 6 0 6
+panel_position = top center horizontal
+panel_layer = top
+panel_background_id = 1
+wm_menu = 1
+strut_policy = follow_size
+
+# Launcher: the "WriteOS" menu at the left (opens the Openbox menu)
+launcher_padding = 2 2 4
+launcher_icon_size = 16
+launcher_item_app = /usr/share/applications/geany.desktop
+
+# Task list: open windows as plain words
+taskbar_mode = single_desktop
+taskbar_padding = 0 0 6
+task_text = 1
+task_icon = 0
+task_centered = 1
+task_maximum_size = 160 22
+task_padding = 6 0 0
+task_font = Terminus 10
+task_font_color = #000000 100
+task_active_font_color = #ffffff 100
+task_active_background_id = 2
+
+# Clock at the right
+time1_format = %a %d %b  %H:%M
+time1_font = Terminus Bold 10
+clock_font_color = #000000 100
+clock_padding = 6 0

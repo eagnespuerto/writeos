@@ -1,0 +1,66 @@
+#!/bin/sh
+# WriteOS installer (early version).
+# Copies the running live system onto a whole disk, using Alpine's
+# setup-disk in "sys" mode. It ERASES the chosen disk.
+# Side-by-side (dual boot) installs are on the roadmap, not here yet.
+
+set -e
+
+say() { printf '\n%s\n' "$*"; }
+
+if [ "$(id -u)" != 0 ]; then
+	echo "Please run me with: doas writeos-install"
+	exit 1
+fi
+
+list_disks() {
+	# Whole disks only (sda, vda, nvme0n1), not partitions or the CD.
+	for d in /sys/block/*; do
+		name="${d##*/}"
+		case "$name" in
+			loop*|ram*|sr*|zram*) continue ;;
+		esac
+		size_gb=$(( $(cat "$d/size") * 512 / 1000000000 ))
+		model="$(cat "$d/device/model" 2>/dev/null | tr -s ' ')"
+		echo "/dev/$name  ${size_gb} GB  ${model:-disk}"
+	done
+}
+
+# Returns 0 if it is OK to offer this disk for a full erase,
+# 1 (with a message) if we should refuse.
+# $1 = disk path, e.g. /dev/sda
+disk_looks_safe() {
+	disk="$1"
+	# TODO(human): decide when WriteOS must refuse to erase a disk.
+	return 0
+}
+
+say "=== Install WriteOS ==="
+echo "This copies WriteOS onto a disk so your work is kept after restarting."
+echo "WARNING: everything already on that disk will be erased."
+say "Disks I can see:"
+list_disks
+
+printf '\nType the disk to use (for example /dev/sda), or press Enter to quit: '
+read -r DISK
+[ -z "$DISK" ] && { echo "Nothing changed. Bye!"; exit 0; }
+[ -b "$DISK" ] || { echo "$DISK is not a disk. Nothing changed."; exit 1; }
+
+disk_looks_safe "$DISK" || exit 1
+
+printf '\nTo erase %s and install WriteOS, type ERASE: ' "$DISK"
+read -r answer
+[ "$answer" = "ERASE" ] || { echo "Nothing changed. Bye!"; exit 0; }
+
+say "Pick a password for the 'writer' account (you will need it to log in):"
+until passwd writer; do echo "Let's try that again."; done
+
+# After install, log in normally instead of auto-login.
+sed -i 's|^tty1::respawn:/bin/login -f writer|tty1::respawn:/sbin/getty 38400 tty1|' /etc/inittab
+
+say "Installing. This takes a few minutes..."
+ERASE_DISKS="$DISK" setup-disk -m sys "$DISK"
+
+say "Done! Remove the CD/USB and choose Restart from the WriteOS menu."
+printf 'Press Enter to close this window.'
+read -r _

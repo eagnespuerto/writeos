@@ -1,0 +1,30 @@
+name: Build ISO
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container: alpine:3.23
+    steps:
+      - name: Tools for checkout
+        run: apk add --no-cache git
+      - uses: actions/checkout@v4
+      - name: Build WriteOS ISO
+        run: sh build/build.sh
+      - name: Size check (target is under 1 GB)
+        run: |
+          iso=$(ls out/*.iso)
+          bytes=$(stat -c %s "$iso")
+          echo "ISO size: $((bytes / 1000000)) MB"
+          echo "### ISO size: $((bytes / 1000000)) MB" >> "$GITHUB_STEP_SUMMARY"
+          [ "$bytes" -lt 1000000000 ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: writeos-iso
+          path: out/*.iso
+          retention-days: 14
