@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs at every boot (OpenRC "local" service), before the login on tty1.
+# Creates the "writer" account if it does not exist yet.
+
+if ! id writer >/dev/null 2>&1; then
+	adduser -D -s /bin/ash -g "Writer" writer
+	# video + input let Xorg run without root; audio for later
+	for g in video input audio; do
+		addgroup writer "$g" 2>/dev/null
+	done
+	# No password on the live system. The installer asks for one.
+	passwd -d writer >/dev/null 2>&1
+	mkdir -p /home/writer/Documents
+	chown -R writer:writer /home/writer
+fi

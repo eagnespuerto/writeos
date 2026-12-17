@@ -1,0 +1,4 @@
+#define desktop_width 4
+#define desktop_height 4
+static unsigned char desktop_bits[] = {
+   0x05, 0x0a, 0x05, 0x0a };

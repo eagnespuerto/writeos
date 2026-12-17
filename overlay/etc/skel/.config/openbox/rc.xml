@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WriteOS Openbox settings. Kept short: Openbox fills in defaults. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <theme>
+    <name>WriteOS-Mono</name>
+    <titleLayout>CLM</titleLayout>
+    <font place="ActiveWindow"><name>Terminus</name><size>11</size><weight>Bold</weight></font>
+    <font place="InactiveWindow"><name>Terminus</name><size>11</size></font>
+    <font place="MenuHeader"><name>Terminus</name><size>11</size><weight>Bold</weight></font>
+    <font place="MenuItem"><name>Terminus</name><size>11</size></font>
+  </theme>
+  <desktops><number>1</number></desktops>
+  <margins><top>24</top></margins>
+  <keyboard>
+    <keybind key="A-F4"><action name="Close"/></keybind>
+    <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+    <keybind key="W-space"><action name="ShowMenu"><menu>root-menu</menu></action></keybind>
+    <keybind key="W-e"><action name="Execute"><command>geany</command></action></keybind>
+    <keybind key="W-f"><action name="Execute"><command>pcmanfm</command></action></keybind>
+    <keybind key="W-t"><action name="Execute"><command>xterm</command></action></keybind>
+  </keyboard>
+  <mouse>
+    <context name="Frame">
+      <mousebind button="A-Left" action="Drag"><action name="Move"/></mousebind>
+    </context>
+    <context name="Titlebar">
+      <mousebind button="Left" action="Drag"><action name="Move"/></mousebind>
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Left" action="DoubleClick"><action name="ToggleMaximize"/></mousebind>
+    </context>
+    <context name="Client">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+    </context>
+    <context name="Close">
+      <mousebind button="Left" action="Click"><action name="Close"/></mousebind>
+    </context>
+    <context name="Maximize">
+      <mousebind button="Left" action="Click"><action name="ToggleMaximize"/></mousebind>
+    </context>
+    <context name="Root">
+      <mousebind button="Right" action="Press"><action name="ShowMenu"><menu>root-menu</menu></action></mousebind>
+      <mousebind button="Left" action="Press"><action name="ShowMenu"><menu>root-menu</menu></action></mousebind>
+    </context>
+  </mouse>
+  <applications>
+    <application class="Geany"><maximized>yes</maximized></application>
+  </applications>
+</openbox_config>

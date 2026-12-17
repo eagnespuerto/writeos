@@ -1,0 +1,5 @@
+# WriteOS desktop: grey dithered background, top menu bar, then the editor.
+xsetroot -bitmap /usr/share/writeos/desktop.xbm -fg black -bg white &
+xsetroot -cursor_name left_ptr &
+tint2 &
+geany &

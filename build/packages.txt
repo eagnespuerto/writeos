@@ -1,0 +1,37 @@
+# Extra Alpine packages added on top of Alpine's "standard" profile.
+# One per line. Lines starting with # are ignored.
+# Keep this list short: every package costs megabytes on old machines.
+
+# Graphics (vesa/fbdev = works on almost any old video card)
+xorg-server
+xf86-input-libinput
+xf86-video-vesa
+xf86-video-fbdev
+mesa-dri-gallium
+xinit
+xsetroot
+
+# Device manager + session bus (needed by Xorg input and apps)
+eudev
+udev-init-scripts
+udev-init-scripts-openrc
+dbus
+dbus-openrc
+dbus-x11
+
+# Desktop: window manager + top menu bar
+openbox
+tint2
+
+# Writing tools
+geany
+pcmanfm
+xterm
+
+# Fonts (bitmap + one clean sans/mono family)
+font-terminus
+font-spleen
+font-dejavu
+
+# Lets the "writer" user shut down / reboot from the menu
+doas

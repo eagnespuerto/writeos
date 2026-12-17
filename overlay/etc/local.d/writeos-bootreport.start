@@ -1,0 +1,24 @@
+#!/bin/sh
+# Diagnostic: about a minute after boot, write a short report about the
+# desktop's input devices and errors to the serial port. The CI boot test
+# saves the serial port as serial.log. On a real computer nothing listens
+# on the serial port, so writers never see this.
+
+[ -c /dev/ttyS0 ] || exit 0
+(
+	sleep 60
+	{
+		echo "=== WRITEOS BOOT REPORT ==="
+		echo "--- id writer"; id writer
+		echo "--- services"; rc-status -a 2>&1 | grep -E "udev|dbus|local"
+		echo "--- /dev/input"; ls -l /dev/input 2>&1
+		echo "--- processes"; ps -o user,args | grep -E "Xorg|openbox|tint2|geany" | grep -v grep
+		for log in /home/writer/.local/share/xorg/Xorg.0.log /var/log/Xorg.0.log; do
+			[ -f "$log" ] || continue
+			echo "--- $log (errors, warnings, input)"
+			grep -E "\(EE\)|\(WW\)|input|libinput|keyboard|kbd|evdev" "$log" \
+				| grep -v "Could not resolve keysym" | tail -60
+		done
+		echo "=== END BOOT REPORT ==="
+	} > /dev/ttyS0 2>&1
+) &

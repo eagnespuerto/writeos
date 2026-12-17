@@ -1,0 +1,67 @@
+name: Build ISO
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container: alpine:3.23
+    steps:
+      - name: Tools for checkout
+        run: apk add --no-cache git
+      - uses: actions/checkout@v4
+      - name: Build WriteOS ISO
+        run: sh build/build.sh
+      - name: Size check (target is under 1 GB)
+        run: |
+          iso=$(ls out/*.iso)
+          bytes=$(stat -c %s "$iso")
+          echo "ISO size: $((bytes / 1000000)) MB"
+          echo "### ISO size: $((bytes / 1000000)) MB" >> "$GITHUB_STEP_SUMMARY"
+          [ "$bytes" -lt 1000000000 ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: writeos-iso
+          path: out/*.iso
+          retention-days: 14
+
+  boot-test:
+    # Boots the ISO in QEMU with 1 GB RAM (same as the README's VirtualBox
+    # steps) and passes when the WriteOS menu bar shows up on screen.
+    needs: iso
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: writeos-iso
+          path: out
+      - name: Install QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends qemu-system-x86 qemu-utils
+      - name: Allow KVM (much faster boots)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+      - name: Boot WriteOS and wait for the desktop
+        run: python3 tests/boot_test.py out/*.iso --timeout 600 --out boot-test --tour
+      - name: Screenshot note in the run summary
+        if: always()
+        run: |
+          echo "Download **boot-test** below for screenshots of each app and the boot log." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-test
+          path: |
+            boot-test/*.png
+            boot-test/serial.log
+          retention-days: 14

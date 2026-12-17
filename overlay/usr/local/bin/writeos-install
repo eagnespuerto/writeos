@@ -1,0 +1,113 @@
+#!/bin/sh
+# WriteOS installer (early version).
+# Copies the running live system onto a whole disk, using Alpine's
+# setup-disk in "sys" mode. It ERASES the chosen disk.
+# Side-by-side (dual boot) installs are on the roadmap, not here yet.
+
+set -e
+
+say() { printf '\n%s\n' "$*"; }
+
+if [ "$(id -u)" != 0 ]; then
+	echo "Please run me with: doas writeos-install"
+	exit 1
+fi
+
+list_disks() {
+	# Whole disks only (sda, vda, nvme0n1), not partitions or the CD.
+	for d in /sys/block/*; do
+		name="${d##*/}"
+		case "$name" in
+			loop*|ram*|sr*|zram*|fd*) continue ;;
+		esac
+		size_gb=$(( $(cat "$d/size") * 512 / 1000000000 ))
+		[ "$(cat "$d/size")" -gt 0 ] || continue   # empty card readers etc.
+		model="$(cat "$d/device/model" 2>/dev/null | tr -s ' ')"
+		echo "/dev/$name  ${size_gb} GB  ${model:-disk}"
+	done
+}
+
+RED="$(printf '\033[1;37;41m')"   # bold white on red, like a "danger zone"
+OFF="$(printf '\033[0m')"
+
+danger_box() {
+	# Prints each argument as one line inside a red box.
+	printf '\n%s %-62s %s\n' "$RED" "DANGER ZONE" "$OFF"
+	for line in "$@"; do
+		printf '%s %-62s %s\n' "$RED" "$line" "$OFF"
+	done
+	printf '%s %-62s %s\n' "$RED" "" "$OFF"
+}
+
+# Returns 0 if it is OK to go on to the ERASE question, 1 to stop.
+# Hard stop only for the disk WriteOS is running from. Anything else
+# risky gets a red warning and must be confirmed by typing the disk name.
+# $1 = disk path, e.g. /dev/sda
+disk_looks_safe() {
+	disk="$1"
+	name="${disk#/dev/}"
+
+	if grep -q "^$disk" /proc/mounts; then
+		echo "$disk is the USB stick or disc WriteOS is running from."
+		echo "It can't erase itself. Please choose another disk."
+		return 1
+	fi
+
+	warnings=""
+	if blkid 2>/dev/null | grep "^$disk" | grep -q 'TYPE="ntfs"'; then
+		warnings="$warnings|It has Windows (or Windows files) on it.|All of it will be gone, and Windows will no longer start."
+	elif blkid 2>/dev/null | grep -q "^$disk"; then
+		warnings="$warnings|It already has files or another system on it."
+	fi
+	size_gb=$(( $(cat "/sys/block/$name/size") * 512 / 1000000000 ))
+	if [ "$size_gb" -lt 2 ]; then
+		warnings="$warnings|It is only ${size_gb} GB. WriteOS needs at least 2 GB."
+	fi
+
+	[ -z "$warnings" ] && return 0
+
+	# Split the |-separated list into separate box lines.
+	old_ifs="$IFS"; IFS='|'
+	# shellcheck disable=SC2086
+	set -- "Look closely before going on. $disk:" ${warnings#|}
+	IFS="$old_ifs"
+	danger_box "$@"
+
+	printf '\nIf you are sure, type the disk name (%s) to go on: ' "$name"
+	read -r typed
+	if [ "$typed" != "$name" ]; then
+		echo "That didn't match. Nothing changed."
+		return 1
+	fi
+	return 0
+}
+
+say "=== Install WriteOS ==="
+echo "This copies WriteOS onto a disk so your work is kept after restarting."
+echo "WARNING: everything already on that disk will be erased."
+say "Disks I can see:"
+list_disks
+
+printf '\nType the disk to use (for example /dev/sda), or press Enter to quit: '
+read -r DISK
+[ -z "$DISK" ] && { echo "Nothing changed. Bye!"; exit 0; }
+[ -b "$DISK" ] || { echo "$DISK is not a disk. Nothing changed."; exit 1; }
+
+disk_looks_safe "$DISK" || exit 1
+
+printf '\nTo erase %s and install WriteOS, type ERASE: ' "$DISK"
+read -r answer
+[ "$answer" = "ERASE" ] || { echo "Nothing changed. Bye!"; exit 0; }
+
+say "Pick a password for the 'writer' account (you will need it to log in):"
+until passwd writer; do echo "Let's try that again."; done
+
+# After install, log in normally instead of auto-login.
+sed -i 's|^tty1::respawn:/bin/login -f writer|tty1::respawn:/sbin/getty 38400 tty1|' /etc/inittab
+
+say "Installing. This takes a few minutes..."
+ERASE_DISKS="$DISK" setup-disk -m sys "$DISK"
+
+say "Done! Remove the CD/USB and choose Restart from the WriteOS menu."
+printf 'Press Enter to close this window.'
+read -r _
