@@ -244,9 +244,30 @@ def main():
                     monitor(mon, f"screendump {ppm}")
                     write_png(png, *read_ppm(ppm))
                 break
+        # Wait (up to 90 s) for the boot report on the serial port.
+        deadline = time.time() + 90
+        while passed and time.time() < deadline:
+            try:
+                with open(serial, errors="replace") as f:
+                    if "END BOOT REPORT" in f.read():
+                        break
+            except OSError:
+                pass
+            time.sleep(5)
     finally:
         qemu.kill()
         qemu.wait()
+
+    report = []
+    try:
+        with open(serial, errors="replace") as f:
+            text = f.read()
+        if "WRITEOS BOOT REPORT" in text:
+            report = text[text.index("=== WRITEOS BOOT REPORT"):].splitlines()
+    except OSError:
+        pass
+    if report:
+        print("\n".join(report[:120]))
 
     if passed:
         print(f"PASS: desktop is up after {int(time.time() - start)} s")
