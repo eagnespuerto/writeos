@@ -6,7 +6,7 @@
 - [x] Monochrome desktop: Openbox theme, dithered background, tint2 menu bar
 - [x] Geany as the writing app, PCManFM for files
 - [x] Auto-login on the live system; whole-disk installer (early)
-- [ ] Boot test in CI (QEMU, check the desktop starts)
+- [x] Boot test in CI (QEMU, 1 GB RAM, checks the menu bar appears; screenshot saved)
 - [ ] Geany monochrome colour scheme + "focus mode" (hide toolbar/statusbar)
 - [ ] Wi-Fi setup that a non-technical person can use
 - [ ] Save live-USB work to a second partition on the same stick
