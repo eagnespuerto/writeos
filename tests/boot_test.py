@@ -148,17 +148,25 @@ class Tour:
         self.cmd(f"screendump {self.ppm}", 1.5)
         self.n += 1
         path = os.path.join(self.out_dir, f"{self.n:02d}-{name}.png")
-        write_png(path, *read_ppm(self.ppm))
+        w, h, rgb = read_ppm(self.ppm)
+        write_png(path, w, h, rgb)
         print(f"  saved {path}", flush=True)
+        return rgb
+
+
+class KeyboardDead(Exception):
+    pass
 
 
 def run_tour(t):
     """A short walk through WriteOS. Each step saves one screenshot."""
-    t.shot("desktop", settle=8)            # Geany open, full screen
+    before = t.shot("desktop", settle=8)   # Geany open, full screen
 
     t.type("Chapter One\n\nIt was a quiet night, and the old laptop "
            "hummed along happily. No pop-ups. No pings. Just the words.\n")
-    t.shot("writing")
+    after = t.shot("writing")
+    if after == before:
+        raise KeyboardDead("typing changed nothing on screen")
 
     t.key("meta_l-spc")                     # Windows key + Space = menu
     t.shot("menu", settle=2)
@@ -235,6 +243,8 @@ def main():
                     print("Desktop is up. Taking the tour:", flush=True)
                     try:
                         run_tour(Tour(mon, ppm, args.out))
+                    except KeyboardDead as e:
+                        passed, reason = False, f"keyboard input: {e}"
                     except (OSError, ValueError) as e:
                         # Screenshots are a bonus; the boot itself passed.
                         print(f"  tour stopped early: {e}", flush=True)
