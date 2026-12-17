@@ -13,6 +13,16 @@ WriteOS turns an old laptop, or a little window on your current one, into a quie
 - **A calm desktop.** Black and white, one menu bar, no pop-ups and no app store.
 - **Coming later:** a light web browser just for email. It will keep web pages from using more than 2 GB of memory. See the [roadmap](docs/ROADMAP.md).
 
+## What it looks like
+
+![Writing in WriteOS: a plain page with black text and a thin menu bar](docs/screenshots/writing.png)
+
+| The menu | Your files |
+|---|---|
+| ![The WriteOS menu: Write, My Files, Terminal, Install, Restart, Shut Down](docs/screenshots/menu.png) | ![The file browser showing the Documents folder](docs/screenshots/files.png) |
+
+*These are real screenshots. Our automatic test starts WriteOS in a virtual machine, types a little and opens each app every time the code changes.*
+
 ## Get WriteOS
 
 WriteOS comes as one file ending in `.iso`. Think of it as a CD inside a file.
