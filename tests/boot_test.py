@@ -165,7 +165,8 @@ def run_tour(t):
     t.type("Chapter One\n\nIt was a quiet night, and the old laptop "
            "hummed along happily. No pop-ups. No pings. Just the words.\n")
     after = t.shot("writing")
-    if after == before:
+    # Skip the top 5% of the screen: the clock may tick between shots.
+    if after[len(after) // 20:] == before[len(before) // 20:]:
         raise KeyboardDead("typing changed nothing on screen")
 
     t.key("meta_l-spc")                     # Windows key + Space = menu
