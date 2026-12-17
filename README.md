@@ -30,7 +30,7 @@ This runs WriteOS inside a window on your normal computer, using a free app call
 2. Open VirtualBox and click **New**.
 3. Fill it in like this:
    - **Name:** `WriteOS`
-   - **ISO Image:** pick the `writeos….iso` file you downloaded
+   - **ISO Image:** pick the `alpine-writeos-….iso` file you downloaded
    - **Type:** `Linux`, **Version:** `Other Linux (64-bit)`
    - Tick **Skip Unattended Installation** if you see it.
 4. Click **Next**. Give it **1024 MB** of memory and **1** CPU.
