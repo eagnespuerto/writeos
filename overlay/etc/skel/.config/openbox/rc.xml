@@ -14,6 +14,7 @@
   <keyboard>
     <keybind key="A-F4"><action name="Close"/></keybind>
     <keybind key="A-Tab"><action name="NextWindow"/></keybind>
+    <keybind key="W-space"><action name="ShowMenu"><menu>root-menu</menu></action></keybind>
     <keybind key="W-e"><action name="Execute"><command>geany</command></action></keybind>
     <keybind key="W-f"><action name="Execute"><command>pcmanfm</command></action></keybind>
     <keybind key="W-t"><action name="Execute"><command>xterm</command></action></keybind>

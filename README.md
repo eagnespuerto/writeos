@@ -71,7 +71,7 @@ This means choosing Windows or WriteOS each time you switch on. **The installer 
 
 | To do this | Do this |
 |---|---|
-| Open the menu | Click anywhere on the grey desktop |
+| Open the menu | Click the grey desktop, or press ⊞ Windows key + Space |
 | Start writing | Menu → **Write**, or press ⊞ Windows key + E |
 | Find your files | Menu → **My Files** |
 | Switch windows | Alt + Tab |
