@@ -62,6 +62,7 @@ EOF
 # 3. Services. udev replaces mdev so Xorg can see the keyboard and mouse.
 rc_add devfs sysinit
 rc_add dmesg sysinit
+rc_add modloop sysinit   # kernel driver modules (keyboard, mouse, graphics)
 rc_add udev sysinit
 rc_add udev-trigger sysinit
 rc_add udev-settle sysinit
