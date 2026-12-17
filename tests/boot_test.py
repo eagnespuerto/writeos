@@ -165,9 +165,13 @@ def run_tour(t):
     t.type("Chapter One\n\nIt was a quiet night, and the old laptop "
            "hummed along happily. No pop-ups. No pings. Just the words.\n")
     after = t.shot("writing")
-    # Skip the top 5% of the screen: the clock may tick between shots.
-    if after[len(after) // 20:] == before[len(before) // 20:]:
-        raise KeyboardDead("typing changed nothing on screen")
+    # Skip the top 5% (the clock may tick) and allow a little change (the
+    # text cursor blinks). A typed paragraph changes far more than that.
+    top = len(after) // 20
+    changed = sum(a != b for a, b in zip(after[top:], before[top:]))
+    print(f"  typing changed {changed} bytes of the screen", flush=True)
+    if changed < 5000:
+        raise KeyboardDead("typing changed almost nothing on screen")
 
     t.key("meta_l-spc")                     # Windows key + Space = menu
     t.shot("menu", settle=2)
