@@ -51,6 +51,8 @@ After a minute you will see the white WriteOS desktop and the writing app. 🎉
 
 **Keep your writing after you close the window:** click anywhere on the grey desktop. Choose **Install WriteOS to this disk…** and pick `/dev/sda`. Inside VirtualBox that is the 4 GB virtual disk, not your real one. Type `ERASE`, choose a password, and wait. Then close the window. In VirtualBox go to **Settings → Storage** and remove the ISO, then press **Start** again.
 
+![The installer listing the 4 GB virtual disk and asking which disk to use](docs/screenshots/installer.png)
+
 ## Option 2: Run it on an old computer
 
 ### 2a. Run it from a USB stick (nothing is installed)
