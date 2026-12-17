@@ -17,6 +17,7 @@ udev-init-scripts
 udev-init-scripts-openrc
 dbus
 dbus-openrc
+dbus-x11
 
 # Desktop: window manager + top menu bar
 openbox
